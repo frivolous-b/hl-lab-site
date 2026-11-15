@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy loop — batch 2026-46 · hl lab</title>
+<link rel="stylesheet" href="../assets/style.css"></head><body>
+<header class="top"><a class="brand" href="../index.html">hl lab</a><nav><a href="../index.html">Home</a><a href="../method.html">Method</a><a href="../ledger.html">Ledger</a><a href="../results/index.html">Results</a><a href="../digest.html" class="on">Digest</a></nav></header>
+<main>
+<h1 id="strategy-loop-batch-2026-46">Strategy loop — batch 2026-46</h1>
+<p>This week the loop tested 25 trading ideas, each with one fixed set of settings written down before it ran, on market data from May 2023 to June 2025. 3 of them did well enough, after allowing for the luck that comes from testing many ideas at once, to earn a second test on a later year of data (July 2025 to June 2026) that the first test never looked at. No idea passed the second test, so nothing new goes forward to paper trading. Ideas that only trade one direction are judged in bitcoin terms, against simply holding bitcoin, which rose strongly over this period; ideas that are hedged are judged in dollars against holding cash. A failed idea is a normal outcome here: the point of the loop is to reject ideas cheaply and honestly.</p>
+<p><strong>Note on directional ideas:</strong> they are judged in BTC, against simply holding BTC (the lab's north star). Over this data BTC rose about 4×, so any time out of the market costs a lot of BTC: a directional idea that sat in cash shows a large BTC-denominated loss even if it lost few dollars. That is intended.</p>
+<p><em>Generated 2026-11-15 03:31 UTC by <code>lab/loop.py</code>. Level 1: 2023-05-12 → 2025-06-30, <code>daily_returns</code> v2 statistic, BH-FDR q = 0.1 over the batch (p_up ≤ 0.01390). Level 2: 2025-07-01 → 2026-06-28, level-2 rule of 2026-11-05 (VALIDATION_GATE section 7), recorded in the discovery ledger only. Ideas and their exact parameters: docs/DISCOVERY_LEDGER.md, batch 2026-46.</em></p>
+<p><strong>Data:</strong> Data rebuilt in CI in 12 s (12 monthly partitions fetched, the rest from actions/cache); 461 months match the lab's cache (sha256), no coverage gap.</p>
+<h2 id="where-the-ideas-came-from">Where the ideas came from</h2>
+<p>Intake (<code>ideas/intake.md</code>, accepted entries) first, then the next unrun rows of the template registry (<code>ideas/registry.csv</code>, 117 rows, 50 run before this batch), in registry order, 25 in all. Nothing is chosen by results.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>source</th>
+<th>idea file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-2026-46-01</td>
+<td>registry T0072</td>
+<td><code>ideas/registry/T0072_btc_trend_breakout_4h_n50_atr3.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-02</td>
+<td>registry T0073</td>
+<td><code>ideas/registry/T0073_mean_reversion_regime_r30_a20_4h_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-03</td>
+<td>registry T0075</td>
+<td><code>ideas/registry/T0075_carry_threshold_t8_h3_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-04</td>
+<td>registry T0076</td>
+<td><code>ideas/registry/T0076_mean_reversion_regime_r30_a25_1h_b.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-05</td>
+<td>registry T0077</td>
+<td><code>ideas/registry/T0077_carry_threshold_t8_h3_bes.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-06</td>
+<td>registry T0078</td>
+<td><code>ideas/registry/T0078_mean_reversion_regime_r30_a25_1h_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-07</td>
+<td>registry T0079</td>
+<td><code>ideas/registry/T0079_carry_threshold_t8_h7_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-08</td>
+<td>registry T0080</td>
+<td><code>ideas/registry/T0080_mean_reversion_regime_r30_a25_4h_b.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-09</td>
+<td>registry T0081</td>
+<td><code>ideas/registry/T0081_carry_threshold_t8_h7_bes.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-10</td>
+<td>registry T0082</td>
+<td><code>ideas/registry/T0082_mean_reversion_regime_r30_a25_4h_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-11</td>
+<td>registry T0083</td>
+<td><code>ideas/registry/T0083_carry_threshold_t8_h14_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-12</td>
+<td>registry T0084</td>
+<td><code>ideas/registry/T0084_carry_threshold_t8_h14_bes.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-13</td>
+<td>registry T0085</td>
+<td><code>ideas/registry/T0085_carry_filter_hysteresis_adx20_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-14</td>
+<td>registry T0086</td>
+<td><code>ideas/registry/T0086_funding_extremes_carry_hysteresis_w7d_p80_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-15</td>
+<td>registry T0087</td>
+<td><code>ideas/registry/T0087_carry_filter_hysteresis_adx20_bes.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-16</td>
+<td>registry T0088</td>
+<td><code>ideas/registry/T0088_funding_extremes_carry_hysteresis_w7d_p80_bes.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-17</td>
+<td>registry T0089</td>
+<td><code>ideas/registry/T0089_carry_threshold_t3_h3_besh.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-18</td>
+<td>registry T0090</td>
+<td><code>ideas/registry/T0090_carry_filter_hysteresis_adx20_besh.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-19</td>
+<td>registry T0091</td>
+<td><code>ideas/registry/T0091_funding_extremes_carry_hysteresis_w7d_p80_besh.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-20</td>
+<td>registry T0092</td>
+<td><code>ideas/registry/T0092_carry_filter_hysteresis_adx30_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-21</td>
+<td>registry T0093</td>
+<td><code>ideas/registry/T0093_funding_extremes_carry_hysteresis_w7d_p90_be.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-22</td>
+<td>registry T0094</td>
+<td><code>ideas/registry/T0094_carry_filter_hysteresis_adx30_bes.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-23</td>
+<td>registry T0095</td>
+<td><code>ideas/registry/T0095_funding_extremes_carry_hysteresis_w7d_p90_bes.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-24</td>
+<td>registry T0096</td>
+<td><code>ideas/registry/T0096_carry_threshold_t3_h7_besh.yaml</code></td>
+</tr>
+<tr>
+<td>D-2026-46-25</td>
+<td>registry T0097</td>
+<td><code>ideas/registry/T0097_carry_filter_hysteresis_adx30_besh.yaml</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Skipped: on docs/IDEA_INTAKE.md's rejected list with no override row naming the idea. They stay unrun and run once an override row exists.</p>
+<ul>
+<li>T0004 <code>funding_extremes_fade_hi_h24</code>: R2 on the rejected list, no override row.</li>
+<li>T0006 <code>btc_trend_ema_e10x30_1d</code>: R6 on the rejected list, no override row.</li>
+<li>T0008 <code>funding_settlement_hour_s00_long_h2</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0012 <code>funding_extremes_fade_hi_h72</code>: R2 on the rejected list, no override row.</li>
+<li>T0014 <code>btc_trend_ema_e10x30_4h</code>: R6 on the rejected list, no override row.</li>
+<li>T0016 <code>funding_settlement_hour_s00_long_h4</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0020 <code>funding_extremes_fade_lo_h24</code>: R2 on the rejected list, no override row.</li>
+<li>T0022 <code>btc_trend_ema_e20x50_1d</code>: R6 on the rejected list, no override row.</li>
+<li>T0024 <code>funding_settlement_hour_s00_short_h2</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0028 <code>funding_extremes_fade_lo_h72</code>: R2 on the rejected list, no override row.</li>
+<li>T0030 <code>btc_trend_ema_e20x50_4h</code>: R6 on the rejected list, no override row.</li>
+<li>T0032 <code>funding_settlement_hour_s00_short_h4</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0037 <code>btc_trend_ema_e50x100_1d</code>: R6 on the rejected list, no override row.</li>
+<li>T0039 <code>funding_settlement_hour_s08_long_h2</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0044 <code>btc_trend_ema_e50x100_4h</code>: R6 on the rejected list, no override row.</li>
+<li>T0046 <code>funding_settlement_hour_s08_long_h4</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0052 <code>funding_settlement_hour_s08_short_h2</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0058 <code>funding_settlement_hour_s08_short_h4</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0062 <code>funding_settlement_hour_s16_long_h2</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0066 <code>funding_settlement_hour_s16_long_h4</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0070 <code>funding_settlement_hour_s16_short_h2</code>: R9, R10 on the rejected list, no override row.</li>
+<li>T0074 <code>funding_settlement_hour_s16_short_h4</code>: R9, R10 on the rejected list, no override row.</li>
+</ul>
+<h2 id="level-1-every-idea">Level 1 — every idea</h2>
+<p>Return, max drawdown and Sharpe are in the idea's numeraire: USD for market-neutral ideas (benchmark cash), BTC units for directional ideas (benchmark HODL BTC, so 0 % means "as good as holding BTC").</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>rule</th>
+<th>numeraire</th>
+<th style="text-align: right;">return</th>
+<th style="text-align: right;">max DD</th>
+<th style="text-align: right;">Sharpe</th>
+<th style="text-align: right;">p_up</th>
+<th style="text-align: right;">worst year</th>
+<th style="text-align: right;">round trips</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-2026-46-01</td>
+<td>Long BTC 1x on a close above the highest high of the previous 50 bars (4h bars), exit on a 3x ATR(14) trailing stop; cash otherwise</td>
+<td>BTC vs HODL</td>
+<td style="text-align: right;">-64.82 %</td>
+<td style="text-align: right;">-68.88 %</td>
+<td style="text-align: right;">-1.10</td>
+<td style="text-align: right;">0.9628</td>
+<td style="text-align: right;">-46.09 %</td>
+<td style="text-align: right;">35</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-02</td>
+<td>Long BTC, ETH when RSI(14) &lt; 30 while ADX(14) &lt; 20 (range regime), exit at the middle Bollinger band or a 2x ATR(14) stop (4h bars)</td>
+<td>BTC vs HODL</td>
+<td style="text-align: right;">-73.04 %</td>
+<td style="text-align: right;">-77.70 %</td>
+<td style="text-align: right;">-1.07</td>
+<td style="text-align: right;">0.9436</td>
+<td style="text-align: right;">-54.95 %</td>
+<td style="text-align: right;">16</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-03</td>
+<td>Carry (H9f mechanics) on BTC, ETH, entry when the trailing 168 h mean funding is above a fixed 8 %/yr (not the cost breakeven), minimum hold 3 d</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+18.61 %</td>
+<td style="text-align: right;">-0.38 %</td>
+<td style="text-align: right;">12.86</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">+1.11 %</td>
+<td style="text-align: right;">11</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-04</td>
+<td>Long BTC when RSI(14) &lt; 30 while ADX(14) &lt; 25 (range regime), exit at the middle Bollinger band or a 2x ATR(14) stop (1h bars)</td>
+<td>BTC vs HODL</td>
+<td style="text-align: right;">-77.76 %</td>
+<td style="text-align: right;">-80.78 %</td>
+<td style="text-align: right;">-1.30</td>
+<td style="text-align: right;">0.9689</td>
+<td style="text-align: right;">-61.12 %</td>
+<td style="text-align: right;">65</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-05</td>
+<td>Carry (H9f mechanics) on BTC, ETH, SOL, entry when the trailing 168 h mean funding is above a fixed 8 %/yr (not the cost breakeven), minimum hold 3 d</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+18.49 %</td>
+<td style="text-align: right;">-0.60 %</td>
+<td style="text-align: right;">11.29</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">+0.51 %</td>
+<td style="text-align: right;">19</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-06</td>
+<td>Long BTC, ETH when RSI(14) &lt; 30 while ADX(14) &lt; 25 (range regime), exit at the middle Bollinger band or a 2x ATR(14) stop (1h bars)</td>
+<td>BTC vs HODL</td>
+<td style="text-align: right;">-72.46 %</td>
+<td style="text-align: right;">-76.67 %</td>
+<td style="text-align: right;">-1.09</td>
+<td style="text-align: right;">0.9412</td>
+<td style="text-align: right;">-53.49 %</td>
+<td style="text-align: right;">124</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-07</td>
+<td>Carry (H9f mechanics) on BTC, ETH, entry when the trailing 168 h mean funding is above a fixed 8 %/yr (not the cost breakeven), minimum hold 7 d</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+18.61 %</td>
+<td style="text-align: right;">-0.38 %</td>
+<td style="text-align: right;">12.86</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">+1.11 %</td>
+<td style="text-align: right;">11</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-08</td>
+<td>Long BTC when RSI(14) &lt; 30 while ADX(14) &lt; 25 (range regime), exit at the middle Bollinger band or a 2x ATR(14) stop (4h bars)</td>
+<td>BTC vs HODL</td>
+<td style="text-align: right;">-72.72 %</td>
+<td style="text-align: right;">-77.62 %</td>
+<td style="text-align: right;">-1.06</td>
+<td style="text-align: right;">0.9406</td>
+<td style="text-align: right;">-57.52 %</td>
+<td style="text-align: right;">17</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-09</td>
+<td>Carry (H9f mechanics) on BTC, ETH, SOL, entry when the trailing 168 h mean funding is above a fixed 8 %/yr (not the cost breakeven), minimum hold 7 d</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+18.46 %</td>
+<td style="text-align: right;">-0.61 %</td>
+<td style="text-align: right;">11.27</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">+0.50 %</td>
+<td style="text-align: right;">19</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-10</td>
+<td>Long BTC, ETH when RSI(14) &lt; 30 while ADX(14) &lt; 25 (range regime), exit at the middle Bollinger band or a 2x ATR(14) stop (4h bars)</td>
+<td>BTC vs HODL</td>
+<td style="text-align: right;">-74.61 %</td>
+<td style="text-align: right;">-79.06 %</td>
+<td style="text-align: right;">-1.17</td>
+<td style="text-align: right;">0.9608</td>
+<td style="text-align: right;">-59.02 %</td>
+<td style="text-align: right;">36</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-11</td>
+<td>Carry (H9f mechanics) on BTC, ETH, entry when the trailing 168 h mean funding is above a fixed 8 %/yr (not the cost breakeven), minimum hold 14 d</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+18.78 %</td>
+<td style="text-align: right;">-0.39 %</td>
+<td style="text-align: right;">13.08</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">+1.09 %</td>
+<td style="text-align: right;">10</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-12</td>
+<td>Carry (H9f mechanics) on BTC, ETH, SOL, entry when the trailing 168 h mean funding is above a fixed 8 %/yr (not the cost breakeven), minimum hold 14 d</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+18.39 %</td>
+<td style="text-align: right;">-0.66 %</td>
+<td style="text-align: right;">11.28</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">+0.44 %</td>
+<td style="text-align: right;">18</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-13</td>
+<td>H9f carry on BTC, ETH, entries only while ADX(14) on 1h bars is below 20; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row with the filter off</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">-4.05 %</td>
+<td style="text-align: right;">-5.18 %</td>
+<td style="text-align: right;">-1.71</td>
+<td style="text-align: right;">0.9773</td>
+<td style="text-align: right;">-2.26 %</td>
+<td style="text-align: right;">134</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-14</td>
+<td>H9f carry on BTC, ETH, entries only while the latest hourly funding is above the 80th percentile of the last 7 days; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row below it</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+3.98 %</td>
+<td style="text-align: right;">-0.91 %</td>
+<td style="text-align: right;">1.81</td>
+<td style="text-align: right;">0.0139</td>
+<td style="text-align: right;">-0.64 %</td>
+<td style="text-align: right;">96</td>
+<td><strong>SURVIVOR</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-15</td>
+<td>H9f carry on BTC, ETH, SOL, entries only while ADX(14) on 1h bars is below 20; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row with the filter off</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">-5.65 %</td>
+<td style="text-align: right;">-6.95 %</td>
+<td style="text-align: right;">-2.36</td>
+<td style="text-align: right;">0.9917</td>
+<td style="text-align: right;">-2.96 %</td>
+<td style="text-align: right;">192</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-16</td>
+<td>H9f carry on BTC, ETH, SOL, entries only while the latest hourly funding is above the 80th percentile of the last 7 days; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row below it</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+1.50 %</td>
+<td style="text-align: right;">-2.15 %</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">0.2401</td>
+<td style="text-align: right;">-1.54 %</td>
+<td style="text-align: right;">146</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-17</td>
+<td>Carry (H9f mechanics) on BTC, ETH, SOL, HYPE, entry when the trailing 168 h mean funding is above a fixed 3 %/yr (not the cost breakeven), minimum hold 3 d</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+15.74 %</td>
+<td style="text-align: right;">-0.34 %</td>
+<td style="text-align: right;">12.26</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">+1.73 %</td>
+<td style="text-align: right;">23</td>
+<td><strong>SURVIVOR</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-18</td>
+<td>H9f carry on BTC, ETH, SOL, HYPE, entries only while ADX(14) on 1h bars is below 20; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row with the filter off</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">-4.48 %</td>
+<td style="text-align: right;">-5.47 %</td>
+<td style="text-align: right;">-2.27</td>
+<td style="text-align: right;">0.9936</td>
+<td style="text-align: right;">-2.80 %</td>
+<td style="text-align: right;">211</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-19</td>
+<td>H9f carry on BTC, ETH, SOL, HYPE, entries only while the latest hourly funding is above the 80th percentile of the last 7 days; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row below it</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+1.39 %</td>
+<td style="text-align: right;">-1.42 %</td>
+<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">0.2026</td>
+<td style="text-align: right;">-1.23 %</td>
+<td style="text-align: right;">163</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-20</td>
+<td>H9f carry on BTC, ETH, entries only while ADX(14) on 1h bars is below 30; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row with the filter off</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+2.88 %</td>
+<td style="text-align: right;">-1.94 %</td>
+<td style="text-align: right;">1.29</td>
+<td style="text-align: right;">0.1189</td>
+<td style="text-align: right;">-0.91 %</td>
+<td style="text-align: right;">102</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-21</td>
+<td>H9f carry on BTC, ETH, entries only while the latest hourly funding is above the 90th percentile of the last 7 days; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row below it</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+0.38 %</td>
+<td style="text-align: right;">-2.11 %</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.4063</td>
+<td style="text-align: right;">-1.26 %</td>
+<td style="text-align: right;">110</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-22</td>
+<td>H9f carry on BTC, ETH, SOL, entries only while ADX(14) on 1h bars is below 30; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row with the filter off</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+1.03 %</td>
+<td style="text-align: right;">-2.99 %</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">0.3490</td>
+<td style="text-align: right;">-2.00 %</td>
+<td style="text-align: right;">151</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-23</td>
+<td>H9f carry on BTC, ETH, SOL, entries only while the latest hourly funding is above the 90th percentile of the last 7 days; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row below it</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">-1.66 %</td>
+<td style="text-align: right;">-4.16 %</td>
+<td style="text-align: right;">-0.73</td>
+<td style="text-align: right;">0.7680</td>
+<td style="text-align: right;">-2.00 %</td>
+<td style="text-align: right;">161</td>
+<td><strong>out</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-24</td>
+<td>Carry (H9f mechanics) on BTC, ETH, SOL, HYPE, entry when the trailing 168 h mean funding is above a fixed 3 %/yr (not the cost breakeven), minimum hold 7 d</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+15.74 %</td>
+<td style="text-align: right;">-0.34 %</td>
+<td style="text-align: right;">12.27</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">+1.73 %</td>
+<td style="text-align: right;">23</td>
+<td><strong>SURVIVOR</strong></td>
+</tr>
+<tr>
+<td>D-2026-46-25</td>
+<td>H9f carry on BTC, ETH, SOL, HYPE, entries only while ADX(14) on 1h bars is below 30; a held pair exits on the filter only after the 7-day minimum hold and 24 h in a row with the filter off</td>
+<td>USD vs cash</td>
+<td style="text-align: right;">+1.52 %</td>
+<td style="text-align: right;">-1.96 %</td>
+<td style="text-align: right;">0.79</td>
+<td style="text-align: right;">0.2405</td>
+<td style="text-align: right;">-1.21 %</td>
+<td style="text-align: right;">163</td>
+<td><strong>out</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Why each idea is out:</p>
+<ul>
+<li>D-2026-46-01 (btc_trend_breakout_4h_n50_atr3): p_up 0.9628 not significant under BH-FDR q = 0.1; a calendar year at -46.09 % &lt; -2 %.</li>
+<li>D-2026-46-02 (mean_reversion_regime_r30_a20_4h_be): p_up 0.9436 not significant under BH-FDR q = 0.1; a calendar year at -54.95 % &lt; -2 %; 16 round trips &lt; 20.</li>
+<li>D-2026-46-03 (carry_threshold_t8_h3_be): 11 round trips &lt; 20.</li>
+<li>D-2026-46-04 (mean_reversion_regime_r30_a25_1h_b): p_up 0.9689 not significant under BH-FDR q = 0.1; a calendar year at -61.12 % &lt; -2 %.</li>
+<li>D-2026-46-05 (carry_threshold_t8_h3_bes): 19 round trips &lt; 20.</li>
+<li>D-2026-46-06 (mean_reversion_regime_r30_a25_1h_be): p_up 0.9412 not significant under BH-FDR q = 0.1; a calendar year at -53.49 % &lt; -2 %.</li>
+<li>D-2026-46-07 (carry_threshold_t8_h7_be): 11 round trips &lt; 20.</li>
+<li>D-2026-46-08 (mean_reversion_regime_r30_a25_4h_b): p_up 0.9406 not significant under BH-FDR q = 0.1; a calendar year at -57.52 % &lt; -2 %; 17 round trips &lt; 20.</li>
+<li>D-2026-46-09 (carry_threshold_t8_h7_bes): 19 round trips &lt; 20.</li>
+<li>D-2026-46-10 (mean_reversion_regime_r30_a25_4h_be): p_up 0.9608 not significant under BH-FDR q = 0.1; a calendar year at -59.02 % &lt; -2 %.</li>
+<li>D-2026-46-11 (carry_threshold_t8_h14_be): 10 round trips &lt; 20.</li>
+<li>D-2026-46-12 (carry_threshold_t8_h14_bes): 18 round trips &lt; 20.</li>
+<li>D-2026-46-13 (carry_filter_hysteresis_adx20_be): p_up 0.9773 not significant under BH-FDR q = 0.1; a calendar year at -2.26 % &lt; -2 %.</li>
+<li>D-2026-46-15 (carry_filter_hysteresis_adx20_bes): p_up 0.9917 not significant under BH-FDR q = 0.1; a calendar year at -2.96 % &lt; -2 %.</li>
+<li>D-2026-46-16 (funding_extremes_carry_hysteresis_w7d_p80_bes): p_up 0.2401 not significant under BH-FDR q = 0.1.</li>
+<li>D-2026-46-18 (carry_filter_hysteresis_adx20_besh): p_up 0.9936 not significant under BH-FDR q = 0.1; a calendar year at -2.80 % &lt; -2 %.</li>
+<li>D-2026-46-19 (funding_extremes_carry_hysteresis_w7d_p80_besh): p_up 0.2026 not significant under BH-FDR q = 0.1.</li>
+<li>D-2026-46-20 (carry_filter_hysteresis_adx30_be): p_up 0.1189 not significant under BH-FDR q = 0.1.</li>
+<li>D-2026-46-21 (funding_extremes_carry_hysteresis_w7d_p90_be): p_up 0.4063 not significant under BH-FDR q = 0.1.</li>
+<li>D-2026-46-22 (carry_filter_hysteresis_adx30_bes): p_up 0.3490 not significant under BH-FDR q = 0.1; a calendar year at -2.00 % &lt; -2 %.</li>
+<li>D-2026-46-23 (funding_extremes_carry_hysteresis_w7d_p90_bes): p_up 0.7680 not significant under BH-FDR q = 0.1.</li>
+<li>D-2026-46-25 (carry_filter_hysteresis_adx30_besh): p_up 0.2405 not significant under BH-FDR q = 0.1.</li>
+</ul>
+<h2 id="survivors-and-level-2">Survivors and level 2</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>idea</th>
+<th>verdict</th>
+<th style="text-align: right;">days</th>
+<th style="text-align: right;">return</th>
+<th style="text-align: right;">benchmark</th>
+<th style="text-align: right;">max DD</th>
+<th style="text-align: right;">Sharpe</th>
+<th style="text-align: right;">p_up</th>
+<th style="text-align: right;">round trips (min)</th>
+<th style="text-align: right;">worst quarter</th>
+<th>why not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-2026-46-14</td>
+<td>funding_extremes_carry_hysteresis_w7d_p80_be</td>
+<td><strong>FAIL</strong></td>
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">-2.44 %</td>
+<td style="text-align: right;">+0.00 %</td>
+<td style="text-align: right;">-2.75 %</td>
+<td style="text-align: right;">-3.12</td>
+<td style="text-align: right;">0.9997</td>
+<td style="text-align: right;">39 (10)</td>
+<td style="text-align: right;">2026Q2 -1.03 %</td>
+<td>return -2.44 % not above the benchmark's +0.00 %; p_up 0.9997 &gt; 0.1</td>
+</tr>
+<tr>
+<td>D-2026-46-17</td>
+<td>carry_threshold_t3_h3_besh</td>
+<td><strong>FAIL</strong></td>
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">+1.49 %</td>
+<td style="text-align: right;">+0.00 %</td>
+<td style="text-align: right;">-1.00 %</td>
+<td style="text-align: right;">3.14</td>
+<td style="text-align: right;">0.1087</td>
+<td style="text-align: right;">26 (10)</td>
+<td style="text-align: right;">2026Q2 -0.49 %</td>
+<td>p_up 0.1087 &gt; 0.1</td>
+</tr>
+<tr>
+<td>D-2026-46-24</td>
+<td>carry_threshold_t3_h7_besh</td>
+<td><strong>FAIL</strong></td>
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">+1.46 %</td>
+<td style="text-align: right;">+0.00 %</td>
+<td style="text-align: right;">-1.02 %</td>
+<td style="text-align: right;">3.07</td>
+<td style="text-align: right;">0.1134</td>
+<td style="text-align: right;">26 (10)</td>
+<td style="text-align: right;">2026Q2 -0.52 %</td>
+<td>p_up 0.1134 &gt; 0.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quarters (net return, numeraire): D-2026-46-14: 2025Q3 -0.04 %, 2025Q4 -0.51 %, 2026Q1 -0.88 %, 2026Q2 -1.03 %; D-2026-46-17: 2025Q3 +2.09 %, 2025Q4 +0.18 %, 2026Q1 -0.27 %, 2026Q2 -0.49 %; D-2026-46-24: 2025Q3 +2.09 %, 2025Q4 +0.17 %, 2026Q1 -0.27 %, 2026Q2 -0.52 %.</p>
+<h2 id="runtime">Runtime</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>step</th>
+<th style="text-align: right;">seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>btc_trend_breakout_4h_n50_atr3</td>
+<td style="text-align: right;">1.1</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a20_4h_be</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h3_be</td>
+<td style="text-align: right;">11.2</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_1h_b</td>
+<td style="text-align: right;">1.7</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h3_bes</td>
+<td style="text-align: right;">15.6</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_1h_be</td>
+<td style="text-align: right;">3.1</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h7_be</td>
+<td style="text-align: right;">11.1</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_4h_b</td>
+<td style="text-align: right;">0.6</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h7_bes</td>
+<td style="text-align: right;">15.6</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_4h_be</td>
+<td style="text-align: right;">1.1</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h14_be</td>
+<td style="text-align: right;">11.2</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h14_bes</td>
+<td style="text-align: right;">15.8</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_be</td>
+<td style="text-align: right;">10.1</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_be</td>
+<td style="text-align: right;">10.9</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_bes</td>
+<td style="text-align: right;">14.2</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_bes</td>
+<td style="text-align: right;">15.1</td>
+</tr>
+<tr>
+<td>carry_threshold_t3_h3_besh</td>
+<td style="text-align: right;">18.0</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_besh</td>
+<td style="text-align: right;">16.1</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_besh</td>
+<td style="text-align: right;">17.3</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_be</td>
+<td style="text-align: right;">11.0</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p90_be</td>
+<td style="text-align: right;">10.3</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_bes</td>
+<td style="text-align: right;">15.3</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p90_bes</td>
+<td style="text-align: right;">14.3</td>
+</tr>
+<tr>
+<td>carry_threshold_t3_h7_besh</td>
+<td style="text-align: right;">18.0</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_besh</td>
+<td style="text-align: right;">17.3</td>
+</tr>
+<tr>
+<td>L2 funding_extremes_carry_hysteresis_w7d_p80_be</td>
+<td style="text-align: right;">5.3</td>
+</tr>
+<tr>
+<td>L2 carry_threshold_t3_h3_besh</td>
+<td style="text-align: right;">9.9</td>
+</tr>
+<tr>
+<td>L2 carry_threshold_t3_h7_besh</td>
+<td style="text-align: right;">10.1</td>
+</tr>
+<tr>
+<td>batch</td>
+<td style="text-align: right;">302.6</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="per-coin-round-trips-and-costs-level-1">Per-coin round trips and costs (level 1)</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>idea</th>
+<th>round trips per coin</th>
+<th>details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>btc_trend_breakout_4h_n50_atr3</td>
+<td>BTC 35</td>
+<td>BTC: funding_usd 253.22, fees_usd 36.96, slippage_usd 8.21, reduces 0, pauses 0, ruined None</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a20_4h_be</td>
+<td>BTC 7, ETH 9</td>
+<td>BTC: funding_usd 4.17, fees_usd 6.73, slippage_usd 1.50, reduces 0, pauses 0, ruined None; ETH: funding_usd 6.14, fees_usd 8.67, slippage_usd 5.78, reduces 0, pauses 0, ruined None</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h3_be</td>
+<td>BTC 4, ETH 7</td>
+<td>entries: 12; liquidations: 0; rebalances: 8; filter_exits: 0; ruined:</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_1h_b</td>
+<td>BTC 65</td>
+<td>BTC: funding_usd 11.21, fees_usd 52.00, slippage_usd 11.56, reduces 0, pauses 0, ruined None</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h3_bes</td>
+<td>BTC 4, ETH 7, SOL 8</td>
+<td>entries: 21; liquidations: 0; rebalances: 19; filter_exits: 0; ruined:</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_1h_be</td>
+<td>BTC 65, ETH 59</td>
+<td>BTC: funding_usd 11.21, fees_usd 52.00, slippage_usd 11.56, reduces 0, pauses 0, ruined None; ETH: funding_usd 7.60, fees_usd 57.86, slippage_usd 38.57, reduces 0, pauses 0, ruined None</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h7_be</td>
+<td>BTC 4, ETH 7</td>
+<td>entries: 12; liquidations: 0; rebalances: 8; filter_exits: 0; ruined:</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_4h_b</td>
+<td>BTC 17</td>
+<td>BTC: funding_usd 7.51, fees_usd 16.63, slippage_usd 3.70, reduces 0, pauses 0, ruined None</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h7_bes</td>
+<td>BTC 4, ETH 7, SOL 8</td>
+<td>entries: 21; liquidations: 0; rebalances: 19; filter_exits: 0; ruined:</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_4h_be</td>
+<td>BTC 17, ETH 19</td>
+<td>BTC: funding_usd 7.51, fees_usd 16.63, slippage_usd 3.70, reduces 0, pauses 0, ruined None; ETH: funding_usd 12.09, fees_usd 16.66, slippage_usd 11.11, reduces 0, pauses 0, ruined None</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h14_be</td>
+<td>BTC 4, ETH 6</td>
+<td>entries: 11; liquidations: 0; rebalances: 8; filter_exits: 0; ruined:</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h14_bes</td>
+<td>BTC 4, ETH 6, SOL 8</td>
+<td>entries: 20; liquidations: 0; rebalances: 19; filter_exits: 0; ruined:</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_be</td>
+<td>BTC 66, ETH 68</td>
+<td>entries: 135; liquidations: 0; rebalances: 1; filter_exits: 132; ruined:</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_be</td>
+<td>BTC 45, ETH 51</td>
+<td>entries: 97; liquidations: 0; rebalances: 2; filter_exits: 92; ruined:</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_bes</td>
+<td>BTC 66, ETH 68, SOL 58</td>
+<td>entries: 193; liquidations: 0; rebalances: 3; filter_exits: 187; ruined:</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_bes</td>
+<td>BTC 45, ETH 51, SOL 50</td>
+<td>entries: 148; liquidations: 0; rebalances: 5; filter_exits: 136; ruined:</td>
+</tr>
+<tr>
+<td>carry_threshold_t3_h3_besh</td>
+<td>BTC 5, ETH 8, SOL 10, HYPE 0</td>
+<td>entries: 27; liquidations: 0; rebalances: 26; filter_exits: 0; ruined:</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_besh</td>
+<td>BTC 66, ETH 68, SOL 58, HYPE 19</td>
+<td>entries: 212; liquidations: 0; rebalances: 4; filter_exits: 206; ruined:</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_besh</td>
+<td>BTC 45, ETH 51, SOL 50, HYPE 17</td>
+<td>entries: 166; liquidations: 0; rebalances: 9; filter_exits: 153; ruined:</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_be</td>
+<td>BTC 51, ETH 51</td>
+<td>entries: 103; liquidations: 0; rebalances: 2; filter_exits: 97; ruined:</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p90_be</td>
+<td>BTC 53, ETH 57</td>
+<td>entries: 111; liquidations: 0; rebalances: 2; filter_exits: 107; ruined:</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_bes</td>
+<td>BTC 51, ETH 51, SOL 49</td>
+<td>entries: 153; liquidations: 0; rebalances: 7; filter_exits: 138; ruined:</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p90_bes</td>
+<td>BTC 53, ETH 57, SOL 51</td>
+<td>entries: 163; liquidations: 0; rebalances: 5; filter_exits: 152; ruined:</td>
+</tr>
+<tr>
+<td>carry_threshold_t3_h7_besh</td>
+<td>BTC 5, ETH 8, SOL 10, HYPE 0</td>
+<td>entries: 27; liquidations: 0; rebalances: 26; filter_exits: 0; ruined:</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_besh</td>
+<td>BTC 51, ETH 51, SOL 49, HYPE 12</td>
+<td>entries: 166; liquidations: 0; rebalances: 11; filter_exits: 150; ruined:</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="calendar-years-level-1-numeraire-return">Calendar years (level 1, numeraire return %)</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>idea</th>
+<th style="text-align: right;">2023</th>
+<th style="text-align: right;">2024</th>
+<th style="text-align: right;">2025</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>btc_trend_breakout_4h_n50_atr3</td>
+<td style="text-align: right;">-31.76</td>
+<td style="text-align: right;">-46.09</td>
+<td style="text-align: right;">-4.37</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a20_4h_be</td>
+<td style="text-align: right;">-32.03</td>
+<td style="text-align: right;">-54.95</td>
+<td style="text-align: right;">-11.96</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h3_be</td>
+<td style="text-align: right;">+5.75</td>
+<td style="text-align: right;">+10.93</td>
+<td style="text-align: right;">+1.11</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_1h_b</td>
+<td style="text-align: right;">-41.86</td>
+<td style="text-align: right;">-61.12</td>
+<td style="text-align: right;">-1.61</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h3_bes</td>
+<td style="text-align: right;">+5.64</td>
+<td style="text-align: right;">+11.60</td>
+<td style="text-align: right;">+0.51</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_1h_be</td>
+<td style="text-align: right;">-39.53</td>
+<td style="text-align: right;">-53.49</td>
+<td style="text-align: right;">-2.07</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h7_be</td>
+<td style="text-align: right;">+5.75</td>
+<td style="text-align: right;">+10.93</td>
+<td style="text-align: right;">+1.11</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_4h_b</td>
+<td style="text-align: right;">-26.70</td>
+<td style="text-align: right;">-57.52</td>
+<td style="text-align: right;">-12.39</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h7_bes</td>
+<td style="text-align: right;">+5.61</td>
+<td style="text-align: right;">+11.60</td>
+<td style="text-align: right;">+0.50</td>
+</tr>
+<tr>
+<td>mean_reversion_regime_r30_a25_4h_be</td>
+<td style="text-align: right;">-30.08</td>
+<td style="text-align: right;">-59.02</td>
+<td style="text-align: right;">-11.39</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h14_be</td>
+<td style="text-align: right;">+5.75</td>
+<td style="text-align: right;">+11.11</td>
+<td style="text-align: right;">+1.09</td>
+</tr>
+<tr>
+<td>carry_threshold_t8_h14_bes</td>
+<td style="text-align: right;">+5.49</td>
+<td style="text-align: right;">+11.73</td>
+<td style="text-align: right;">+0.44</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_be</td>
+<td style="text-align: right;">-0.14</td>
+<td style="text-align: right;">-1.69</td>
+<td style="text-align: right;">-2.26</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_be</td>
+<td style="text-align: right;">+1.32</td>
+<td style="text-align: right;">+3.29</td>
+<td style="text-align: right;">-0.64</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_bes</td>
+<td style="text-align: right;">-0.05</td>
+<td style="text-align: right;">-2.72</td>
+<td style="text-align: right;">-2.96</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_bes</td>
+<td style="text-align: right;">+1.08</td>
+<td style="text-align: right;">+1.98</td>
+<td style="text-align: right;">-1.54</td>
+</tr>
+<tr>
+<td>carry_threshold_t3_h3_besh</td>
+<td style="text-align: right;">+4.09</td>
+<td style="text-align: right;">+9.31</td>
+<td style="text-align: right;">+1.73</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx20_besh</td>
+<td style="text-align: right;">-0.04</td>
+<td style="text-align: right;">-1.70</td>
+<td style="text-align: right;">-2.80</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p80_besh</td>
+<td style="text-align: right;">+0.81</td>
+<td style="text-align: right;">+1.82</td>
+<td style="text-align: right;">-1.23</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_be</td>
+<td style="text-align: right;">+1.30</td>
+<td style="text-align: right;">+2.50</td>
+<td style="text-align: right;">-0.91</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p90_be</td>
+<td style="text-align: right;">+0.79</td>
+<td style="text-align: right;">+0.86</td>
+<td style="text-align: right;">-1.26</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_bes</td>
+<td style="text-align: right;">+1.28</td>
+<td style="text-align: right;">+1.79</td>
+<td style="text-align: right;">-2.00</td>
+</tr>
+<tr>
+<td>funding_extremes_carry_hysteresis_w7d_p90_bes</td>
+<td style="text-align: right;">+0.62</td>
+<td style="text-align: right;">-0.27</td>
+<td style="text-align: right;">-2.00</td>
+</tr>
+<tr>
+<td>carry_threshold_t3_h7_besh</td>
+<td style="text-align: right;">+4.08</td>
+<td style="text-align: right;">+9.31</td>
+<td style="text-align: right;">+1.73</td>
+</tr>
+<tr>
+<td>carry_filter_hysteresis_adx30_besh</td>
+<td style="text-align: right;">+0.96</td>
+<td style="text-align: right;">+1.79</td>
+<td style="text-align: right;">-1.21</td>
+</tr>
+</tbody>
+</table></div>
+</main>
+<footer><a href="https://github.com/frivolous-b">Ivo Karabashev · github.com/frivolous-b</a> · built from commit <code>b5f09b0</code> · updated 2026-11-15<br>
+Generated from a private research repository. Nothing here is investment advice.</footer>
+
+</body></html>
